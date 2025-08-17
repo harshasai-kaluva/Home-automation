@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Home Automation</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background-color: #f0f0f0;
+      margin-top: 50px;
+    }
+    h1 {
+      color: #333;
+    }
+    button {
+      padding: 15px 30px;
+      margin: 10px;
+      font-size: 18px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .on {
+      background-color: #4CAF50;
+      color: white;
+    }
+    .off {
+      background-color: #f44336;
+      color: white;
+    }
+    button:hover {
+      transform: scale(1.1);
+    }
+  </style>
+</head>
+<body>
+  <h1>Home Automation</h1>
+
+  <button class="on" onclick="sendCommand('ON')">Turn ON Light</button>
+  <button class="off" onclick="sendCommand('OFF')">Turn OFF Light</button>
+
+  <p id="status">Status: Unknown</p>
+
+  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+  <script>
+    // Connect to public MQTT broker
+    const client = mqtt.connect('wss://broker.hivemq.com:8000/mqtt');
+
+    const topic = 'home/led';
+
+    client.on('connect', () => {
+      console.log('Connected to MQTT broker');
+      document.getElementById('status').innerText = 'Status: Connected';
+      client.subscribe(topic);
+    });
+
+    client.on('message', (topic, message) => {
+      console.log('Message received:', message.toString());
+      document.getElementById('status').innerText = 'Status: ' + message.toString();
+    });
+
+    function sendCommand(cmd) {
+      client.publish(topic, cmd);
+      document.getElementById('status').innerText = 'Sent: ' + cmd;
+    }
+  </script>
+</body>
+</html>
